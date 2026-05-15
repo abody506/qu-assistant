@@ -2,9 +2,5 @@
   "framework": "nextjs",
   "buildCommand": "npm run build",
   "devCommand": "npm run dev",
-  "installCommand": "npm install",
-  "regions": ["iad1"],
-  "env": {
-    "OPENROUTER_API_KEY": "@openrouter_api_key"
-  }
+  "installCommand": "npm install"
 }
