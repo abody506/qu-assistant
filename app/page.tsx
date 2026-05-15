@@ -112,8 +112,8 @@ export default function Home() {
       );
     } catch {
       const errMsg = language === "ar"
-        ? "عذراً، حدث خطأ. يرجى المحاولة مرة أخرى."
-        : "Sorry, an error occurred. Please try again.";
+        ? "عذراً، تعذّر الاتصال بالذكاء الاصطناعي. تأكد من إعداد مفتاح API في Vercel."
+        : "Sorry, could not connect to AI. Please check the API key in Vercel settings.";
       setMessages(prev => [...prev, { role: "assistant", content: errMsg }]);
       setLastResponse(errMsg);
       setIsThinking(false);

@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: "API key not configured" },
+        { error: "يرجى إضافة OPENROUTER_API_KEY في إعدادات Vercel" },
         { status: 500 }
       );
     }
