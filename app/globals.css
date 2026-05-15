@@ -21,10 +21,13 @@
 html,
 body {
   height: 100%;
+  width: 100%;
   overflow: hidden;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: 'Segoe UI', 'Arial', sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* Scrollbar */

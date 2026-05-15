@@ -1,10 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
-
-const client = new OpenAI({
-  baseURL: "https://openrouter.ai/api/v1",
-  apiKey: process.env.OPENROUTER_API_KEY || "",
-});
 
 const SYSTEM_PROMPT_AR = `أنت مساعد ذكي لطلاب الكلية التطبيقية بجامعة القصيم.
 اسمك "مساعد الطالب".
@@ -46,21 +40,49 @@ Remember: Always respond in the same language as the user and be concise and cle
 
 export async function POST(req: NextRequest) {
   try {
-    const { messages, language } = await req.json();
+    const apiKey = process.env.OPENROUTER_API_KEY;
 
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "API key not configured" },
+        { status: 500 }
+      );
+    }
+
+    const { messages, language } = await req.json();
     const systemPrompt = language === "en" ? SYSTEM_PROMPT_EN : SYSTEM_PROMPT_AR;
 
-    const response = await client.chat.completions.create({
-      model: "deepseek/deepseek-v3-base:free",
-      messages: [
-        { role: "system", content: systemPrompt },
-        ...messages,
-      ],
-      max_tokens: 1024,
-      temperature: 0.7,
+    // استخدام fetch مباشرة بدل مكتبة openai لتجنب مشكلة التهيئة
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://qu-assistant.vercel.app",
+        "X-Title": "QU Student Assistant",
+      },
+      body: JSON.stringify({
+        model: "deepseek/deepseek-v3-base:free",
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...messages,
+        ],
+        max_tokens: 1024,
+        temperature: 0.7,
+      }),
     });
 
-    const assistantMessage = response.choices[0]?.message?.content || "";
+    if (!response.ok) {
+      const errorData = await response.text();
+      console.error("OpenRouter error:", errorData);
+      return NextResponse.json(
+        { error: "فشل الاتصال بالذكاء الاصطناعي" },
+        { status: 500 }
+      );
+    }
+
+    const data = await response.json();
+    const assistantMessage = data.choices?.[0]?.message?.content || "";
 
     return NextResponse.json({ message: assistantMessage });
   } catch (error) {
